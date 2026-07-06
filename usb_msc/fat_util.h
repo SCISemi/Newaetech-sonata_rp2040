@@ -54,10 +54,9 @@ static uint32_t sector_to_cluster(uint32_t sector)
 // NOTE: keep this under 512 bytes as using multiple blocks is kind of a pain
 #define README_CONTENTS                                            \
     "See the following notes:\r\n" \
-    "\t1. Copy bitstreams into this directory to program\r\n" \
-    "\t2. If the transferred file contains the magic sequence 0x000000BB, 0x11220044, it is assumed to be a bitstream\r\n" \
-    "\t3. Programming options can be modified by changing options.txt\r\n" \
-    "\t4. See https://github.com/newaetech/sonata-rp2040/blob/main/README.md for more information\r\n" \
+    "\t1. Copy UF2-encapsulated bitstreams and CHERIoT applications into this directory to program\r\n" \
+    "\t2. Programming options can be modified by changing options.txt\r\n" \
+    "\t3. See https://github.com/newaetech/sonata-rp2040/blob/main/README.md for more information\r\n" \
     ""
 
 #define OPTIONS_CONTENTS \
