@@ -15,10 +15,17 @@ then reprogrammed afterwards.
 
 ### Flash Slots
 
-Bitstream and firmware both have 3 flash slots, which can be selected via the 3 position
-Bitstream select switch by the USB port on the device. This controls both where
-bitstream/firmware are written to when programming, as well as where bitstreams
-are loaded from on device boot.
+Bitstream and firmware both have 3 flash slots.
+
+UF2 files select into which of the type-appropriate slots they will be written by
+varying the most significant four bits of their UF2 base address;
+a base of 0x0 corresponds to slot 1, 0x10000000 to slot 2, and 0x20000000 to slot 3.
+
+The bitstream loaded into the FPGA is selected via the 3 position Bitstream select switch.
+Changing the position of this switch will reset and reprogram the FPGA to the new selection.
+
+It is the responsibility of the (CHERIoT) CPU in the FPGA fabric
+to read the firmware selector switch and respond appropriately.
 
 ### Logging/Options
 
@@ -29,7 +36,7 @@ to write bitstreams to flash can be modified in OPTIONS.TXT.
 ### Reprogramming/Updating Sonata
 
 The Sonata's firmware can be erased by holding down SW9 while plugging in the USB, after
-which the board should enumerate as a different USB mass storage device. New firmware is 
+which the board should enumerate as a different USB mass storage device. New firmware is
 avilable in UF2 format and can be programmed by copying the UF2 file into the drive, similar
 to how bitstream and firmware programming works on the Sonata board.
 
