@@ -23,10 +23,10 @@
 // uint8_t FLASH_WRITE_BUF[CONST_64k];
 uint32_t SPI_FLASH_BUF_INDEX = 0;
 
-struct config_options CONFIG = {.dirty = 1, 
+struct config_options CONFIG = {.dirty = 1,
                                 .fpga_prog_speed = CONF_DEFAULT_FPGA_PROG_SPEED,
                                 .flash_prog_speed = CONF_DEFAULT_FLASH_PROG_SPEED,
-                                .prog_flash = CONF_DEFAULT_FLASH_PROG_SPEED};
+                                .prog_flash = CONF_DEFAULT_PROG_FLASH};
 
 extern uint32_t blink_interval_ms;
 extern uint32_t FLASH_BITSTREAM_OFFSET[3];
