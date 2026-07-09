@@ -189,33 +189,6 @@ uint32_t firmware_calc_crc(uint32_t addr)
     return crc;
 }
 
-/*
-    Read bitstream from flash and calc its CRC
-*/
-uint32_t fpga_flash_calc_crc32(uint32_t addr)
-{
-    spi_flash_read(addr, TEST_RD_BUF, 256);
-    uint32_t bs_len = get_bitstream_length(TEST_RD_BUF, 256);
-    if (!bs_len) {
-        PRINT_ERR("No bitstream in flash");
-        return 0;
-    }
-
-    PRINT_INFO("Reading %lX bytes from flash", bs_len);
-
-    uint32_t crc = crc32c(0x00, TEST_RD_BUF, 256);
-    uint32_t i = 256;
-    while (i < bs_len) {
-        uint32_t read_len = ((i + 256) > bs_len) ? (bs_len - i) : 256;
-        spi_flash_read(addr + i, TEST_RD_BUF, read_len);
-        crc = crc32c(crc, TEST_RD_BUF, read_len);
-        i += read_len;
-    }
-
-    PRINT_INFO("Read %lX bytes from flash", i);
-    return crc;
-}
-
 void startup_program_bitstream(void); // only here because of below hack to stop FPGA from messing with flash
 
 int bitstream_prog_in_progress = 0;

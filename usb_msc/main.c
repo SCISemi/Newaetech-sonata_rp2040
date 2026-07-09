@@ -78,8 +78,6 @@ void set_err_led(int on)
 }
 extern struct config_options CONFIG;
 
-uint32_t fpga_flash_calc_crc32(uint32_t addr);
-
 uint32_t blink_interval_ms = BLINK_NOT_MOUNTED;
 // extern uint8_t FLASH_WRITE_BUF[CONST_64k];
 extern uint8_t TEST_RD_BUF[4096]; //TODO: use the actual #define for this size
