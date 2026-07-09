@@ -42,9 +42,10 @@ if (NOT ("${DEBUG_LEVEL}" MATCHES "^(0|1|2|3|4|5)$"))
         set(DEBUG_LEVEL "1")
 endif()
 
+add_compile_definitions("DEBUG_LEVEL=${DEBUG_LEVEL}")
+
 if ("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
         message("Building as Debug with level ${DEBUG_LEVEL}" )
-        add_compile_definitions("DEBUG_LEVEL=${DEBUG_LEVEL}")
 endif()
 
 if (TESTING_BUILD)
