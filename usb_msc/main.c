@@ -24,7 +24,10 @@
 #include "uf2.h"
 #include "elf.h"
 
+#ifndef spi_default
 #define spi_default PICO_DEFAULT_SPI_INSTANCE
+#endif
+
 #define FPGA_CONFIG_LED 18
 
 #define MS_DELAY_ON_REPROG 1000
