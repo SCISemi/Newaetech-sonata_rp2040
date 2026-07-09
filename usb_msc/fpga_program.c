@@ -105,7 +105,6 @@ void fpga_erase(void)
     for (volatile uint32_t i = 0; i < 10000; i++); // need to wait a bit after this before we start programming, 5ms from datasheet info
 }
 
-// should be offset 120 i think
 /*
 
     0xFFFFFFFF's are NOP
@@ -121,22 +120,17 @@ int find_bitstream_len_offset(uint8_t *bitstream, uint16_t len)
     };
 
     uint16_t header_end_loc = 0;
-    uint8_t found_ff = 0;
     for (; header_end_loc < (len - sizeof(magic_seq)); header_end_loc++) {
-        if (!found_ff) {
-            if (bitstream[header_end_loc] != 0xFF)  {
-                continue; //find first 0xFF
-            } else {
-                found_ff = 1;
-            }
-        }
         if (!memcmp(bitstream + header_end_loc, magic_seq, sizeof(magic_seq))) break;
     }
     if ((header_end_loc + sizeof(magic_seq)) >= len) {
         return -1;
     }
+    if (header_end_loc <= 3) return -1;
     header_end_loc--;
-    while (bitstream[header_end_loc] == 0xFF) header_end_loc--;
+    while (header_end_loc > 3 && bitstream[header_end_loc] == 0xFF) {
+        header_end_loc--;
+    }
     if (header_end_loc <= 3) return -1;
     header_end_loc -= 4; // if bitstream doesn't end in 0xFF, this should get us to 0x65 before
     header_end_loc++; // then advance one ahead to get length
