@@ -166,9 +166,6 @@ uint32_t FIRMWARE_BLOCK_COUNTER = 0; // counter to keep track of when we read a 
 uint32_t FIRMWARE_CRC32 = 0; // running crc32c of firmware
 uint32_t FIRMWARE_BASE_OFFSET = 0;
 
-/* shared flash globals */
-uint8_t TEST_RD_BUF[CFG_TUD_MSC_EP_BUFSIZE]; // buffer for reading flash data into to verify that writes worked correctly
-
 // uint8_t LAST_SECTOR[DISK_CLUSTER_SIZE];
 
 /*
@@ -212,6 +209,8 @@ struct flash_prog_state BITSTREAM_STATE = {}, FIRMWARE_STATE = {};
 */
 int flash_program_uf2(uint32_t lba, uint8_t *buffer, uint32_t bufsize)
 {
+    static uint8_t TEST_RD_BUF[sizeof(((struct UF2_Block*)0)->data)];
+
     for (uint32_t i = 0; i < bufsize; i += 512) {
         // get current block
         struct UF2_Block *cur_blk = (struct UF2_Block *)(buffer + i);
@@ -231,6 +230,11 @@ int flash_program_uf2(uint32_t lba, uint8_t *buffer, uint32_t bufsize)
                 state->is_bitstream = 0;
             } else {
                 PRINT_ERR("Unknown file id %lX", cur_blk->fileSize);
+                return -1;
+            }
+
+            if (cur_blk->payloadSize > sizeof(TEST_RD_BUF)) {
+                PRINT_ERR("Implausible UF2 payload length in block %d", i);
                 return -1;
             }
 

@@ -79,8 +79,7 @@ void set_err_led(int on)
 extern struct config_options CONFIG;
 
 uint32_t blink_interval_ms = BLINK_NOT_MOUNTED;
-// extern uint8_t FLASH_WRITE_BUF[CONST_64k];
-extern uint8_t TEST_RD_BUF[4096]; //TODO: use the actual #define for this size
+static uint8_t flash_read_buffer[CFG_TUD_MSC_EP_BUFSIZE];
 
 int FLASH_BITSTREAM_SELECT = 0;
 uint32_t FLASH_BITSTREAM_OFFSET[] = {0x00, 10 * 1024 * 1024, 10 * 2 * 1024 * 1024};
@@ -155,9 +154,8 @@ int test_fw_flash(void)
 
 uint16_t initial_fat[] = {0xFFF8, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF};
 
-// TODO: replicate for firmware flash
 /*
-    Check first 256 bytes of each flash slot for Xilinx bitstream header
+    Check first sizeof(flash_read_buffer) bytes of each flash slot for Xilinx bitstream header
 
     Print result to LOG.txt
 */
@@ -166,8 +164,8 @@ void check_flash_for_bitstreams(void)
     bitstream_init_spi(20E6);
     uint32_t bs_len = 0;
     for (int i = 0; i < ARR_LEN(FLASH_BITSTREAM_OFFSET); i++) {
-        spi_flash_read(FLASH_BITSTREAM_OFFSET[i], TEST_RD_BUF, 256);
-        bs_len = get_bitstream_length(TEST_RD_BUF, 256);
+        spi_flash_read(FLASH_BITSTREAM_OFFSET[i], flash_read_buffer, sizeof(flash_read_buffer));
+        bs_len = get_bitstream_length(flash_read_buffer, sizeof(flash_read_buffer));
         if (bs_len > 0) {
             PRINT_INFO("Bitstream found in slot %d", i);
         }
@@ -180,7 +178,7 @@ void check_flash_for_bitstreams(void)
 }
 
 /*
-    Check first 256 bytes of each flash slot for elf header
+    Check first bytes of each flash slot for elf header
 
     Print result to LOG.txt
 */
@@ -192,7 +190,7 @@ void check_flash_for_firmware(void)
     // struct UF2_Block block;
     struct elf_header32 hdr;
     for (int i = 0; i < ARR_LEN(FLASH_BITSTREAM_OFFSET); i++) {
-        spi_flash_read(FLASH_BITSTREAM_OFFSET[i], &hdr, sizeof(hdr));
+        spi_flash_read(FLASH_BITSTREAM_OFFSET[i], (uint8_t*)&hdr, sizeof(hdr));
         // if (is_uf2_block(&block)) {
         if (is_elf(&hdr)) {
             PRINT_INFO("Firmware found in slot %d", i);
@@ -213,8 +211,8 @@ void startup_program_bitstream(void)
     bitstream_init_spi(20E6);
     uint32_t bitstream_offset = flash_get_bitstream_offset();
     int slot = read_bitstream_select_pins();
-    spi_flash_read(bitstream_offset, TEST_RD_BUF, 256); // whatever, just duplicate the reads...
-    uint32_t bs_len = get_bitstream_length(TEST_RD_BUF, 256);
+    spi_flash_read(bitstream_offset, flash_read_buffer, sizeof(flash_read_buffer)); // whatever, just duplicate the reads...
+    uint32_t bs_len = get_bitstream_length(flash_read_buffer, sizeof(flash_read_buffer));
 
     if (bs_len > 0) {
         // TODO: calc/record CRC
@@ -224,10 +222,10 @@ void startup_program_bitstream(void)
         uint32_t flash_addr = bitstream_offset;
         uint32_t crc = 0x00;
         while (bs_len) {
-            uint32_t read_len = min(sizeof(TEST_RD_BUF), bs_len);
-            spi_flash_read(flash_addr, TEST_RD_BUF, read_len);
-            fpga_program_sendchunk(TEST_RD_BUF, read_len);
-            crc = crc32c(crc, TEST_RD_BUF, read_len);
+            uint32_t read_len = min(sizeof(flash_read_buffer), bs_len);
+            spi_flash_read(flash_addr, flash_read_buffer, read_len);
+            fpga_program_sendchunk(flash_read_buffer, read_len);
+            crc = crc32c(crc, flash_read_buffer, read_len);
             bs_len -= read_len;
             flash_addr += read_len;
             // PRINT_DEBUG("Prog %lX bytes, %lX left", read_len, bs_len);
@@ -279,7 +277,6 @@ int main()
     PRINT_CRIT("FW_VER %d.%d.%d", FW_MAJOR_VER, FW_MINOR_VER, FW_DEBUG_VER);
     // test_fw_flash();
 
-    // check first 256 bytes to see if there's a bitstream in flash
     check_flash_for_bitstreams();
     check_flash_for_firmware();
 
