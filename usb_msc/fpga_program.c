@@ -75,6 +75,7 @@ void fpga_program_init(uint32_t baud)
 
     gpio_init(FPGA_CONFIG_LED); // LED0 // note should be LED3 at somepoint
     gpio_set_dir(FPGA_CONFIG_LED, GPIO_OUT);
+    gpio_put(FPGA_CONFIG_LED, 0);
 
     FPGA_DONE_PIN_SETUP();
     FPGA_NPROG_SETUP();
@@ -93,7 +94,7 @@ void fpga_program_setup2(void)
 
 void fpga_program_finish(void)
 {
-    // no op
+    gpio_put(FPGA_CONFIG_LED, !!FPGA_ISDONE());
 }
 
 void fpga_erase(void)

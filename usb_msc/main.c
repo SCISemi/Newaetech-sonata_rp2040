@@ -28,8 +28,6 @@
 #define spi_default PICO_DEFAULT_SPI_INSTANCE
 #endif
 
-#define FPGA_CONFIG_LED 18
-
 #define MS_DELAY_ON_REPROG 1000
 
 #define STATEA_LED 26
@@ -238,6 +236,7 @@ void startup_program_bitstream(void)
         } else {
             PRINT_INFO("Bitstream prog fail");
         }
+        fpga_program_finish();
     } else {
         PRINT_INFO("No bitstream in flash @ %lX", bitstream_offset);
     }
@@ -286,9 +285,6 @@ int main()
     BS_SELECT_STATE.current_position = read_bitstream_select_pins();
     BS_SELECT_STATE.last_position = BS_SELECT_STATE.current_position;
 
-    gpio_init(FPGA_CONFIG_LED);
-    gpio_set_dir(FPGA_CONFIG_LED, GPIO_OUT);
-
     // Write default config values to CONFIG.txt
     set_default_config(&CONFIG);
     write_config_to_file(get_filesystem(), &CONFIG);
@@ -330,13 +326,6 @@ int main()
                 gpio_put(USER_LEDS[i], 1);
             else
                 gpio_put(USER_LEDS[i], 0);
-        }
-
-        // Light up LED FPGA Config LED if FPGA done pin is high
-        if (!FPGA_ISDONE()) {
-            gpio_put(FPGA_CONFIG_LED, 0);
-        } else {
-            gpio_put(FPGA_CONFIG_LED, 1);
         }
     }
 }
