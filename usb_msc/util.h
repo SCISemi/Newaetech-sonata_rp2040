@@ -18,4 +18,4 @@
 
 #define FW_MAJOR_VER 0
 #define FW_MINOR_VER 4
-#define FW_DEBUG_VER 0
+#define FW_DEBUG_VER 1

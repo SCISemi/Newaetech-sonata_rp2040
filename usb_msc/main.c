@@ -272,7 +272,7 @@ int main()
 #endif
 
     // Print firmware version
-    PRINT_CRIT("FW_VER %d.%d.%d", FW_MAJOR_VER, FW_MINOR_VER, FW_DEBUG_VER);
+    PRINT_CRIT("FW_VER SCI Semi %d.%d.%d", FW_MAJOR_VER, FW_MINOR_VER, FW_DEBUG_VER);
     // test_fw_flash();
 
     check_flash_for_bitstreams();
