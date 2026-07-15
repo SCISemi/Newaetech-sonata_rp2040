@@ -9,7 +9,7 @@
 // GPIO10 = FPGA CCLK = SPI1 SCK
 // GPIO11 = FPGA Data
 // data pin can be 11, 15, 27
-#define FPGA_CONFIG_LED 18
+#define FPGA_CONFIG_LED 16
 #define FPGA_NRST_PIN 17
 #define FPGA_PREQ_PIN 6
 
