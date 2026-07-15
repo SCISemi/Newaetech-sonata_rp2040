@@ -108,13 +108,12 @@ void setup_bitstream_select_pin(void)
 /*
 Get the bitstream offset based on the switch selected on the board
 */
-uint32_t flash_get_bitstream_offset(void)
+uint32_t flash_get_bitstream_offset(int slot)
 {
-    int pin = read_bitstream_select_pins();
-    if (pin > 2)
+    if (slot > 2)
         return 0;
 
-    return FLASH_BITSTREAM_OFFSET[pin];
+    return FLASH_BITSTREAM_OFFSET[slot];
 }
 
 static uint8_t test_rdmem[256];
@@ -165,11 +164,11 @@ void check_flash_for_bitstreams(void)
         spi_flash_read(FLASH_BITSTREAM_OFFSET[i], flash_read_buffer, sizeof(flash_read_buffer));
         bs_len = get_bitstream_length(flash_read_buffer, sizeof(flash_read_buffer));
         if (bs_len > 0) {
-            PRINT_INFO("Bitstream found in slot %d", i);
+            PRINT_INFO("Bitstream found in slot %d", i + 1);
         }
         else
         {
-            PRINT_INFO("No bitstream in slot %d", i);
+            PRINT_INFO("No bitstream in slot %d", i + 1);
         }
     }
     // release_spi_io();
@@ -191,9 +190,9 @@ void check_flash_for_firmware(void)
         spi_flash_read(FLASH_BITSTREAM_OFFSET[i], (uint8_t*)&hdr, sizeof(hdr));
         // if (is_uf2_block(&block)) {
         if (is_elf(&hdr)) {
-            PRINT_INFO("Firmware found in slot %d", i);
+            PRINT_INFO("Firmware found in slot %d", i + 1);
         } else {
-            PRINT_INFO("No firmware in slot %d", i);
+            PRINT_INFO("No firmware in slot %d", i + 1);
         }
     }
     release_spi_io();
@@ -207,8 +206,8 @@ void check_flash_for_firmware(void)
 void startup_program_bitstream(void)
 {
     bitstream_init_spi(20E6);
-    uint32_t bitstream_offset = flash_get_bitstream_offset();
     int slot = read_bitstream_select_pins();
+    uint32_t bitstream_offset = flash_get_bitstream_offset(slot);
     spi_flash_read(bitstream_offset, flash_read_buffer, sizeof(flash_read_buffer)); // whatever, just duplicate the reads...
     uint32_t bs_len = get_bitstream_length(flash_read_buffer, sizeof(flash_read_buffer));
 
@@ -279,7 +278,7 @@ int main()
     check_flash_for_bitstreams();
     check_flash_for_firmware();
 
-    PRINT_INFO("Using slot %d", read_bitstream_select_pins());
+    PRINT_INFO("Using bitstream slot %d", read_bitstream_select_pins() + 1);
 
     startup_program_bitstream();
     BS_SELECT_STATE.current_position = read_bitstream_select_pins();

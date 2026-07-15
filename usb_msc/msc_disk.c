@@ -30,7 +30,6 @@ struct config_options CONFIG = {.dirty = 1,
 
 extern uint32_t blink_interval_ms;
 extern uint32_t FLASH_BITSTREAM_OFFSET[3];
-uint32_t flash_get_bitstream_offset(void);
 
 uint32_t uf2_target_addr_to_base_offset(struct UF2_Block *blk)
 {
@@ -256,9 +255,6 @@ int flash_program_uf2(uint32_t lba, uint8_t *buffer, uint32_t bufsize)
 
                 PRINT_INFO("Programming %u %.10s blocks", state->blocks_left, BITSTREAM_FIRMWARE_STRING);
 
-                // if (state->is_bitstream) {
-                //     state->offset = flash_get_bitstream_offset();
-                // }
                 /*
                     Now using top nibble of addr to determine flash slot
                     for both bitstream and firmware
